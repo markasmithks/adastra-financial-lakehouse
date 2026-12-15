@@ -56,8 +56,10 @@ resource database 'Microsoft.Sql/servers/databases@2024-11-01-preview' = {
   location: location
   tags: tags
   sku: {
-    name: 'GP_S_Gen5_2'
+    name: 'GP_S_Gen5'
     tier: 'GeneralPurpose'
+    family: 'Gen5'
+    capacity: 2
   }
   properties: {
     collation: 'SQL_Latin1_General_CP1_CI_AS'

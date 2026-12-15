@@ -25,7 +25,7 @@ $values = @{
   entraLogin=$p.administrators.value.login
   entraObjectId=$p.administrators.value.sid
   clientIPv4=$p.clientIpValue.value
-  ruleName=$p.clientIpRuleName.value
+  ruleName='ClientIp-2026-12-14_17-14-16'
 }
 # Exclude the password. Azure CLI prompts for the secure parameter interactively.
 $tmp = [IO.Path]::GetTempFileName()
