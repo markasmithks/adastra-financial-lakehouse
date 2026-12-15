@@ -6,6 +6,21 @@ __pycache__/
 # C extensions
 *.so
 
+# VS Code workspace settings
+.vscode/
+
+# Compiled Bicep templates
+infrastructure/azure/main.json
+
+# Local Azure configuration
+*.local.bicepparam
+*.local.parameters.json
+template.zip
+parameters.json
+
+# Local environment secrets
+.env
+
 # Distribution / packaging
 .Python
 build/
