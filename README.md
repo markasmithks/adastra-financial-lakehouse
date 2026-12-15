@@ -237,8 +237,8 @@ generation, database interaction, and testing.
 - [x] Configure local Python development environment
 - [x] Create Azure resource group
 - [x] Provision Azure SQL Database
-- [ ] Provision Azure Blob Storage
-- [ ] Develop infrastructure as code
+- [x] Provision Azure Blob Storage
+- [x] Develop infrastructure as code
 - [ ] Create source database schemas
 - [ ] Prepare synthetic banking datasets
 - [ ] Implement metadata and audit tables
