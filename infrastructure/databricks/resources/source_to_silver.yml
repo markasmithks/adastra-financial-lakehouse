@@ -1,0 +1,31 @@
+resources:
+  jobs:
+    adastra_source_to_silver:
+      name: adastra_source_to_silver
+      max_concurrent_runs: 5
+      tasks:
+        - task_key: Get_List_of_Tables
+          notebook_task:
+            notebook_path: ${var.notebook_root}/02_Source_to_Silver/01_Read_Tables_List
+            source: WORKSPACE
+        - task_key: transform_data_from_source_to_silver
+          depends_on:
+            - task_key: Get_List_of_Tables
+          for_each_task:
+            inputs: "{{tasks.Get_List_of_Tables.values.tables_metadata}}"
+            concurrency: 4
+            task:
+              task_key: execute_silver_transformation
+              run_job_task:
+                job_id: ${resources.jobs.adastra_source_to_silver_inner.id}
+                job_parameters:
+                  table_metadata: "{{input}}"
+      queue:
+        enabled: true
+      parameters:
+        - name: run_id
+          default: "12345"
+        - name: source_system
+          default: blob
+      performance_target: PERFORMANCE_OPTIMIZED
+      parent_path: ${var.job_folder}

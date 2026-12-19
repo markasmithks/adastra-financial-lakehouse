@@ -1,0 +1,17 @@
+bundle:
+  name: adastra-financial-lakehouse
+
+include:
+  - resources/*.yml
+
+variables:
+  notebook_root:
+    description: Absolute workspace path to the existing notebooks directory without a trailing slash
+  job_folder:
+    description: Existing workspace folder for the job definitions
+  alert_email:
+    description: Recipient of master pipeline failure notifications
+
+targets:
+  dev:
+    default: true

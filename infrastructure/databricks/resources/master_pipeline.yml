@@ -1,0 +1,51 @@
+resources:
+  jobs:
+    Adastra_Financial_Master_Pipeline:
+      name: Adastra Financial Master Pipeline
+      max_concurrent_runs: 1
+      email_notifications:
+        on_failure:
+          - ${var.alert_email}
+      tasks:
+        - task_key: source_to_silver_blob
+          run_job_task:
+            job_id: ${resources.jobs.adastra_source_to_silver.id}
+            job_parameters:
+              run_id: "{{job.run_id}}"
+              source_system: blob
+        - task_key: source_to_silver_sqlserver
+          run_job_task:
+            job_id: ${resources.jobs.adastra_source_to_silver.id}
+            job_parameters:
+              run_id: "{{job.run_id}}"
+              source_system: sqlserver
+        - task_key: silver_to_gold
+          depends_on:
+            - task_key: source_to_silver_blob
+            - task_key: source_to_silver_sqlserver
+          run_job_task:
+            job_id: ${resources.jobs.adastra_silver_to_gold.id}
+            job_parameters:
+              run_id: "{{job.run_id}}"
+              source_system: silver
+        - task_key: validate_gold
+          depends_on:
+            - task_key: silver_to_gold
+          notebook_task:
+            notebook_path: ${var.notebook_root}/05_Data_Quality/01_validate_gold
+            source: WORKSPACE
+        - task_key: send_email
+          depends_on:
+            - task_key: validate_gold
+          notebook_task:
+            notebook_path: ${var.notebook_root}/04_Email_Notification/01_Send_Email
+            base_parameters:
+              run_id: "{{job.run_id}}"
+              total_checks: "{{tasks.validate_gold.values.total_checks}}"
+              passed_checks: "{{tasks.validate_gold.values.passed_checks}}"
+              failed_checks: "{{tasks.validate_gold.values.failed_checks}}"
+            source: WORKSPACE
+      queue:
+        enabled: true
+      performance_target: PERFORMANCE_OPTIMIZED
+      parent_path: ${var.job_folder}

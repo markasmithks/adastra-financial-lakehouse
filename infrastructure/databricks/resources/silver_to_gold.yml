@@ -1,0 +1,32 @@
+resources:
+  jobs:
+    adastra_silver_to_gold:
+      name: adastra_silver_to_gold
+      max_concurrent_runs: 5
+      tasks:
+        - task_key: Get_List_of_Tables
+          notebook_task:
+            notebook_path: ${var.notebook_root}/02_Source_to_Silver/01_Read_Tables_List
+            source: WORKSPACE
+        - task_key: transform_data_from_silver_to_gold
+          depends_on:
+            - task_key: Get_List_of_Tables
+          for_each_task:
+            inputs: "{{tasks.Get_List_of_Tables.values.tables_metadata}}"
+            concurrency: 4
+            task:
+              task_key: execute_gold_transformation
+              notebook_task:
+                notebook_path: ${var.notebook_root}/03_Silver_to_Gold/01_Silver_to_Gold_Driver
+                source: WORKSPACE
+                base_parameters:
+                  table_metadata: "{{input}}"
+      parameters:
+        - name: run_id
+          default: "123456"
+        - name: source_system
+          default: silver
+      queue:
+        enabled: true
+      performance_target: PERFORMANCE_OPTIMIZED
+      parent_path: ${var.job_folder}
